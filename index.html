@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>从零认识互联网 · 教学课件（大屏投影版 · 53 页）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    background:
+      radial-gradient(1400px 900px at 85% -10%, #1e3a8a 0%, transparent 55%),
+      radial-gradient(1200px 800px at -10% 110%, #312e81 0%, transparent 55%),
+      #0b1220;
+    color: #e2e8f0;
+    overflow: hidden;
+  }
+
+  /* ============ 模块配色变量 ============ */
+  .m1 { --acc: #38bdf8; --acc-ink: #bae6fd; --acc-bg: rgba(56,189,248,.12); --acc-line: rgba(56,189,248,.45); }
+  .m2 { --acc: #34d399; --acc-ink: #a7f3d0; --acc-bg: rgba(52,211,153,.12); --acc-line: rgba(52,211,153,.45); }
+  .m3 { --acc: #a78bfa; --acc-ink: #ddd6fe; --acc-bg: rgba(167,139,250,.15); --acc-line: rgba(167,139,250,.5); }
+  .m0 { --acc: #94a3b8; --acc-ink: #e2e8f0; --acc-bg: rgba(148,163,184,.12); --acc-line: rgba(148,163,184,.4); }
+
+  #progress {
+    position: fixed; top: 0; left: 0; height: 5px; z-index: 80;
+    background: linear-gradient(90deg, #38bdf8, #6366f1, #a855f7);
+    transition: width .25s ease; width: 0;
+  }
+
+  /* ============ 幻灯片：全屏 ============ */
+  .slide {
+    position: fixed; inset: 0; margin: auto;
+    width: 100vw; height: 100vh;
+    background: linear-gradient(180deg, rgba(17,25,42,.92) 0%, rgba(10,16,28,.96) 100%);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; animation: fadein .3s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* 页眉：小标签 + 页号，无大标题 */
+  .slide-head {
+    display: flex; align-items: center; gap: 16px;
+    padding: 30px 64px 4px; flex: none;
+  }
+  .slide-head .tag {
+    flex: none; font-size: 15px; font-weight: 700; letter-spacing: .06em;
+    padding: 5px 14px; border-radius: 999px;
+    background: var(--acc-bg); color: var(--acc-ink);
+    border: 1px solid var(--acc-line); white-space: nowrap;
+  }
+  .slide-head h2 {
+    flex: 1; font-size: clamp(30px, 3.4vw, 52px); line-height: 1.3; font-weight: 800;
+    color: #fff; border-left: 7px solid var(--acc); padding-left: 20px;
+  }
+  /* 不需要标题的页：内容直接铺满 */
+  .nt .slide-head h2 { display: none; }
+  .slide-head .idx { display: none; }
+
+  .slide-body {
+    flex: 1; overflow-y: auto; overscroll-behavior: contain;
+    padding: 20px 64px 56px;
+    font-size: clamp(20px, 1.95vw, 31px);
+    line-height: 1.66;
+    color: #e2e8f0;
+  }
+  .slide-body.dense { font-size: clamp(17px, 1.6vw, 26px); }
+  .slide-body::-webkit-scrollbar { width: 10px; }
+  .slide-body::-webkit-scrollbar-thumb { background: #334155; border-radius: 5px; }
+  .slide-body::-webkit-scrollbar-track { background: transparent; }
+
+  .slide-body ul, .slide-body ol { padding-left: 1.45em; }
+  .slide-body li { margin: .4em 0; }
+  .slide-body strong { font-weight: 700; color: var(--acc-ink); }
+  .slide-body .hl {
+    background: rgba(250,204,21,.28); color: #fde047;
+    font-weight: 700; padding: 0 4px; border-radius: 4px;
+  }
+  .slide-body .em { font-weight: 700; color: #f87171; }
+  .slide-body .lead {
+    font-size: 1.08em; font-weight: 800; color: #fff;
+    margin: .8em 0 .35em;
+  }
+  .slide-body .sub { color: #94a3b8; font-size: .88em; }
+
+  /* 行内代码 / 代码块 */
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+    background: #1e293b; border: 1px solid #334155; border-radius: 8px;
+    padding: 1px 9px; font-size: .88em; color: #f472b6;
+  }
+  pre {
+    background: #020617; color: #e2e8f0; border-radius: 14px;
+    border: 1px solid #1e293b;
+    padding: 18px 24px; overflow-x: auto; margin: .9em 0;
+  }
+  pre code { background: none; border: none; color: #e2e8f0; padding: 0; font-size: .9em; line-height: 1.6; }
+  pre .cm { color: #64748b; }
+
+  /* 表格 */
+  table { width: 100%; border-collapse: collapse; margin: .9em 0; font-size: .95em; }
+  th, td { border: 1px solid #2b3a52; padding: 12px 16px; text-align: left; vertical-align: top; }
+  th { background: #1e293b; color: #f8fafc; font-weight: 700; }
+  tbody tr:nth-child(even) { background: rgba(30,41,59,.5); }
+
+  /* 流程箭头图 */
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 1em 0; }
+  .flow .step {
+    background: var(--acc-bg); border: 2px solid var(--acc-line); color: var(--acc-ink);
+    font-weight: 700; padding: 9px 18px; border-radius: 999px; white-space: nowrap;
+  }
+  .flow .arr { color: var(--acc); font-weight: 800; font-size: 1.2em; }
+  .flow.vertical { flex-direction: column; align-items: stretch; gap: 6px; }
+  .flow.vertical .row { display: flex; align-items: center; gap: 14px; }
+  .flow.vertical .row .step { flex: none; }
+  .flow.vertical .row .note { color: #94a3b8; font-size: .85em; }
+  .flow.vertical .arr { margin-left: 28px; color: var(--acc); font-weight: 800; }
+
+  /* 状态码卡片 */
+  .status { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 1em 0; }
+  .status .card { border-radius: 16px; padding: 14px 20px; font-size: .92em; border: 2px solid; }
+  .status .card b { display: block; font-size: 1.1em; margin-bottom: 4px; }
+  .s2 { background: rgba(16,185,129,.14); border-color: rgba(52,211,153,.5); color: #a7f3d0; }
+  .s3 { background: rgba(245,158,11,.13); border-color: rgba(251,191,36,.5); color: #fde68a; }
+  .s4 { background: rgba(239,68,68,.13); border-color: rgba(248,113,113,.5); color: #fecaca; }
+  .s5 { background: rgba(139,92,246,.16); border-color: rgba(167,139,250,.5); color: #ddd6fe; }
+
+  /* 三角色卡片 */
+  .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 1em 0; }
+  .roles .role { border-radius: 18px; padding: 18px 22px; border: 2px solid; font-size: .95em; }
+  .roles .role b { display: block; font-size: 1.15em; margin-bottom: 6px; }
+  .r1 { background: rgba(56,189,248,.12); border-color: rgba(56,189,248,.5); color: #bae6fd; }
+  .r2 { background: rgba(52,211,153,.12); border-color: rgba(52,211,153,.5); color: #a7f3d0; }
+  .r3 { background: rgba(192,132,252,.13); border-color: rgba(192,132,252,.5); color: #f0abfc; }
+
+  /* 提示框 */
+  .tip {
+    background: rgba(245,158,11,.12); border: 1.5px solid rgba(251,191,36,.4); color: #fde68a;
+    border-radius: 14px; padding: 12px 18px; margin: .9em 0; font-size: .92em;
+  }
+  .tip.blue { background: rgba(56,189,248,.1); border-color: rgba(56,189,248,.4); color: #bae6fd; }
+  .tip.green { background: rgba(52,211,153,.1); border-color: rgba(52,211,153,.4); color: #a7f3d0; }
+
+  /* 序号大步骤 */
+  .steps { counter-reset: st; list-style: none; padding-left: 0 !important; }
+  .steps > li {
+    counter-increment: st; position: relative; padding-left: 2.6em; margin: .6em 0;
+  }
+  .steps > li::before {
+    content: counter(st);
+    position: absolute; left: 0; top: .08em;
+    width: 1.7em; height: 1.7em; border-radius: 50%;
+    background: var(--acc-bg); color: var(--acc-ink);
+    border: 2px solid var(--acc-line);
+    font-weight: 800; font-size: .85em;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* 关键词卡片 */
+  .kw { display: flex; flex-wrap: wrap; gap: 12px; margin: .9em 0; }
+  .kw span {
+    background: var(--acc-bg); border: 1.5px solid var(--acc-line); border-radius: 999px;
+    padding: 6px 18px; font-size: .85em; font-weight: 700; color: var(--acc-ink);
+  }
+
+  /* ============ 封面 ============ */
+  .slide.cover { justify-content: center; align-items: center; text-align: center; }
+  .slide.cover .logo {
+    font-size: clamp(16px, 1.6vw, 24px); letter-spacing: .4em; color: #38bdf8;
+    font-weight: 700; margin-bottom: 30px;
+  }
+  .slide.cover h1 { font-size: clamp(56px, 8vw, 120px); letter-spacing: .06em; font-weight: 800; color: #fff; }
+  .slide.cover .sub { font-size: clamp(24px, 3vw, 44px); color: #c7d2fe; margin-top: 20px; font-weight: 600; }
+  .slide.cover .meta { margin-top: 44px; font-size: clamp(16px, 1.7vw, 24px); color: #93c5fd; line-height: 2.2; }
+  .slide.cover .meta b { color: #e0e7ff; font-weight: 600; }
+  .slide.cover .hint {
+    position: absolute; bottom: 34px; left: 0; right: 0;
+    font-size: clamp(14px, 1.3vw, 18px); color: rgba(226,232,240,.5); letter-spacing: .06em;
+  }
+
+  /* ============ 模块分隔页 ============ */
+  .slide.section { justify-content: center; align-items: center; text-align: center; }
+  .slide.section .sec-num {
+    font-size: clamp(26px, 3vw, 44px); font-weight: 800; letter-spacing: .35em; color: var(--acc);
+  }
+  .slide.section h2 { font-size: clamp(52px, 7vw, 104px); margin: 16px 0 10px; color: #fff; border: none; padding: 0; }
+  .slide.section .sec-range { color: #94a3b8; font-size: clamp(17px, 1.7vw, 24px); }
+  .slide.section .sec-goals {
+    margin-top: 34px; font-size: clamp(20px, 2vw, 30px); color: #cbd5e1; list-style: none;
+  }
+  .slide.section .sec-goals li { margin: .55em 0; }
+  .slide.section .sec-goals b { color: var(--acc-ink); }
+
+  /* ============ 底部控制栏 ============ */
+  #bar {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(2,6,23,.82); color: #e2e8f0;
+    padding: 9px 16px; border-radius: 999px; z-index: 70;
+    border: 1px solid rgba(148,163,184,.2);
+    backdrop-filter: blur(8px); box-shadow: 0 10px 36px rgba(0,0,0,.5);
+    user-select: none;
+  }
+  #bar button {
+    background: transparent; border: 1px solid rgba(255,255,255,.3); color: #e2e8f0;
+    border-radius: 999px; padding: 5px 14px; font-size: 14px; cursor: pointer;
+    font-family: inherit; line-height: 1.6;
+  }
+  #bar button:hover { background: rgba(255,255,255,.15); }
+  #bar button:active { transform: scale(.96); }
+  #counter { font-size: 14px; font-variant-numeric: tabular-nums; padding: 0 6px; min-width: 100px; text-align: center; }
+  #bar .sep { width: 1px; height: 20px; background: rgba(255,255,255,.22); }
+
+  /* ============ 讲稿抽屉（右） ============ */
+  #notesPanel {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 60;
+    width: min(460px, 92vw); background: #0f172a;
+    border-left: 1px solid #1e293b;
+    box-shadow: -14px 0 44px rgba(0,0,0,.5);
+    transform: translateX(105%); transition: transform .28s ease;
+    display: flex; flex-direction: column;
+  }
+  #notesPanel.open { transform: none; }
+  #notesPanel .np-head {
+    padding: 16px 22px; border-bottom: 1px solid #1e293b;
+    display: flex; justify-content: space-between; align-items: center; flex: none;
+  }
+  #notesPanel .np-head b { font-size: 16px; color: #fde68a; }
+  #notesPanel .np-close {
+    border: 1px solid #334155; background: #1e293b; border-radius: 8px;
+    padding: 3px 12px; cursor: pointer; font-size: 14px; color: #e2e8f0;
+  }
+  #notesPanel .np-body {
+    flex: 1; overflow-y: auto; padding: 20px 24px;
+    font-size: 17px; line-height: 1.85; color: #cbd5e1;
+  }
+  #notesPanel .np-body h4 { color: #fbbf24; margin-bottom: 10px; font-size: 16px; }
+
+  /* ============ 目录抽屉（左） ============ */
+  #indexPanel {
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 60;
+    width: min(400px, 92vw); background: #0f172a;
+    border-right: 1px solid #1e293b;
+    box-shadow: 14px 0 44px rgba(0,0,0,.5);
+    transform: translateX(-105%); transition: transform .28s ease;
+    display: flex; flex-direction: column;
+  }
+  #indexPanel.open { transform: none; }
+  #indexPanel .ip-head {
+    padding: 16px 22px; border-bottom: 1px solid #1e293b;
+    display: flex; justify-content: space-between; align-items: center; flex: none;
+  }
+  #indexPanel .ip-head b { font-size: 16px; color: #fff; }
+  #indexPanel .ip-close {
+    border: 1px solid #334155; background: #1e293b; border-radius: 8px;
+    padding: 3px 12px; cursor: pointer; font-size: 14px; color: #e2e8f0;
+  }
+  #indexPanel .ip-list { flex: 1; overflow-y: auto; padding: 8px 0 20px; }
+  .index-group {
+    padding: 16px 22px 4px; font-size: 13px; font-weight: 800;
+    color: #64748b; letter-spacing: .14em;
+  }
+  .index-item {
+    padding: 9px 22px; cursor: pointer; font-size: 15px; color: #cbd5e1;
+    border-left: 3px solid transparent;
+  }
+  .index-item:hover { background: rgba(148,163,184,.08); }
+  .index-item.cur { border-left-color: #38bdf8; background: rgba(56,189,248,.1); font-weight: 600; color: #fff; }
+  .index-item .g { color: #64748b; font-size: 12px; margin-right: 6px; }
+
+  /* 遮罩 */
+  #scrim {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 55;
+    opacity: 0; pointer-events: none; transition: opacity .25s;
+  }
+  #scrim.on { opacity: 1; pointer-events: auto; }
+
+  /* ============ 小屏适配 ============ */
+  @media (max-width: 900px) {
+    .slide-head { padding: 20px 22px 2px; }
+    .slide-body { padding: 14px 22px 90px; }
+    .roles { grid-template-columns: 1fr; }
+  }
+
+  /* ============ 打印（讲义）：转浅色 ============ */
+  @media print {
+    body { overflow: visible; background: #fff; color: #0f172a; }
+    #bar, #progress, #indexPanel, #notesPanel, #scrim { display: none !important; }
+    .slide {
+      position: static; display: block !important; width: auto; height: auto;
+      background: #fff; color: #0f172a;
+      margin: 0 0 14px; border: 1px solid #dbe2ea; border-radius: 8px;
+      break-after: page; page-break-after: always;
+    }
+    .slide-head { padding: 16px 20px 2px; }
+    .slide-head h2 { display: block; font-size: 22px; color: #0f172a; border-left-color: #2563eb; }
+    .slide-head .tag { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+    .slide-body { font-size: 14.5px; line-height: 1.6; color: #0f172a; padding: 8px 20px 16px; }
+    .slide-body strong { color: #1e40af; }
+    .slide-body .hl { background: #fef9c3; color: #854d0e; }
+    .slide-body .lead { color: #0f172a; }
+    .slide-body .sub { color: #64748b; }
+    code { background: #f1f5f9; border-color: #e2e8f0; color: #be185d; }
+    pre { background: #f8fafc; border-color: #e2e8f0; color: #0f172a; }
+    pre code { color: #0f172a; }
+    pre .cm { color: #64748b; }
+    table { font-size: 13px; }
+    th, td { border-color: #e2e8f0; }
+    th { background: #f8fafc; color: #0f172a; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    .flow .step { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+    .flow .arr { color: #60a5fa; }
+    .flow.vertical .row .note { color: #64748b; }
+    .status .card { border-width: 1.5px; }
+    .s2 { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .s3 { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .s4 { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .s5 { background: #f5f3ff; border-color: #ddd6fe; color: #5b21b6; }
+    .roles .role { border-width: 1.5px; }
+    .r1 { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+    .r2 { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .r3 { background: #fdf4ff; border-color: #f5d0fe; color: #86198f; }
+    .tip { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .tip.blue { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+    .tip.green { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .steps > li::before { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .kw span { background: #f0f9ff; border-color: #bfdbfe; color: #1e40af; }
+    .slide.cover { color: #0f172a; }
+    .slide.cover .logo { color: #0284c7; }
+    .slide.cover h1 { color: #0f172a; }
+    .slide.cover .sub { color: #475569; }
+    .slide.cover .meta { color: #475569; }
+    .slide.cover .meta b { color: #0f172a; }
+    .slide.cover .hint { color: #94a3b8; }
+    .slide.section h2 { color: #0f172a; font-size: 34px; }
+    .slide.section .sec-num { color: #0284c7; }
+    .slide.section .sec-goals { color: #334155; }
+    .slide.section .sec-goals b { color: #0f172a; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- ============================================================ -->
+<!-- 1. 封面 -->
+<section class="slide cover m0" data-title="封面 · 从零认识互联网" data-group="开场">
+  <div class="logo">网 络 基 础 · 前 后 端 · 代 码 托 管</div>
+  <h1>从零认识互联网</h1>
+  <div class="sub">网络基础 · 网站前后端 · 代码托管平台</div>
+  <div class="meta">
+    <b>成人零基础培训课程</b><br>
+    共 6 课时（每课时约 45 分钟）· 三主题均衡分配<br>
+    模块一 网络入门（第 1-2 课时）· 模块二 网站前后端（第 3-4 课时）· 模块三 GitHub 实战（第 5-6 课时）
+  </div>
+  <div class="hint">按 ← / → 翻页　·　N 查看讲稿　·　G 打开目录　·　F 全屏投影</div>
+</section>
+
+<!-- 2. 课程总览 -->
+<section class="slide m0" data-title="课程总览" data-group="开场">
+  <header class="slide-head">
+    <span class="tag">课程总览</span>
+    <h2>课程总览：三模块 · 六课时</h2>
+    <span class="idx">0 / 53</span>
+  </header>
+  <div class="slide-body">
+    <table>
+      <thead><tr><th>模块</th><th>课时</th><th>主题</th><th>核心能力目标</th></tr></thead>
+      <tbody>
+        <tr><td><b>模块一</b></td><td>第 1-2 课时</td><td>网络入门：从一根网线到网页加载</td><td>理解网络组成、IP/域名/DNS、HTTP 请求流程</td></tr>
+        <tr><td><b>模块二</b></td><td>第 3-4 课时</td><td>网站前后端：网页是怎么做出来的</td><td>分清前端与后端，认识 HTML/CSS/JS 与数据库/API</td></tr>
+        <tr><td><b>模块三</b></td><td>第 5-6 课时</td><td>GitHub：代码托管与实战上线</td><td>会用 Git/GitHub 基础操作，发布个人网页</td></tr>
+      </tbody>
+    </table>
+    <p class="lead">教学原则（成人零基础班）</p>
+    <ul>
+      <li>学员最怕抽象概念——<b>每讲一个概念必配一个生活化比喻</b></li>
+      <li>每课时至少安排 <b>15 分钟动手环节</b></li>
+      <li>多用"老师演示 → 学员跟着做 → 提问"三步法</li>
+    </ul>
+    <div class="tip blue">💡 配套课案大纲：<code>网络入门与网站开发-PPT课案大纲.md</code>（含全部讲稿逐页原文）</div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 模块一分隔页 -->
+<section class="slide section m1" data-title="模块一 · 网络入门知识" data-group="模块一">
+  <div>
+    <div class="sec-num">模 块 一</div>
+    <h2>网络入门知识</h2>
+    <div class="sec-range">第 1-2 课时 · 页 1-16</div>
+    <ul class="sec-goals">
+      <li><b>目标：</b>理解网络组成、IP / 域名 / DNS、HTTP 请求流程</li>
+      <li>关键比喻：<b>邮政系统 · 门牌号 · 电话簿 · 点餐</b></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 页1 封面 -->
+<section class="slide m1" data-title="第1课时 · 页1 · 第一讲封面" data-group="模块一">
+  <header class="slide-head">
+    <span class="tag">第 1 课时</span>
+    <h2>页 1：第一讲——《网络是什么》</h2>
+    <span class="idx">1 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>《从零认识互联网》第一讲——<strong>网络是什么</strong></li>
+      <li>本课三问：
+        <ul>
+          <li>网络到底是什么？</li>
+          <li>电脑之间怎么找到对方？</li>
+          <li>网页是怎么到我们眼前的？</li>
+        </ul>
+      </li>
+      <li>破冰互动：<strong>你每天上网都做什么？</strong>（现场举手 / 打字互动）</li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>开场先自我介绍，再用破冰问题让学员开口。把"上网"从抽象概念拉回具体生活场景，为本课时三个问题做铺垫。</p>
+  </div>
+</section>
+
+<!-- 页2 金句页 -->
+<section class="slide m1 nt" data-title="第1课时 · 页2 · 网络到底是什么" data-group="模块一">
+  <header class="slide-head">
+    <span class="tag">第 1 课时</span>
+    <h2>页 2：我们每天都在"上网"，但网络到底是什么？</h2>
+    <span class="idx">2 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>现场互动提问：<strong>"今天你上网做了哪些事？"</strong>（聊天、看视频、点外卖、导航……）</li>
+      <li>关键句：这些事的共同点——<span class="hl">你的设备在和另一台"远处的电脑"交换数据</span></li>
+      <li>得出结论：上网 = 一台设备找另一台设备"要数据 / 给数据"</li>
+    </ul>
+    <div class="tip">🤔 引导提问：你发一条微信，消息"住在"哪里？又"去"了哪里？</div>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>让学员意识到"上网"不是抽象概念，而是一台设备找另一台设备要数据的过程。多举他们熟悉的例子（微信、视频、外卖），每个例子都追问一句"数据在哪台电脑上？"</p>
+  </div>
+</section>
+
+<!-- 页3 -->
+<section class="slide m1 nt" data-title="第1课时 · 页3 · 邮政比喻" data-group="模块一">
+  <header class="slide-head">
+    <span class="tag">第 1 课时</span>
+    <h2>页 3：用一个比喻认识网络——"互联网是邮政系统"</h2>
+    <span class="idx">3 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>寄信三要素：
+        <ul>
+          <li><strong>收件人地址</strong> → IP 地址</li>
+          <li><strong>信件内容</strong> → 数据</li>
+          <li><strong>邮局运输</strong> → 路由器 / 光缆</li>
+        </ul>
+      </li>
+      <li>互联网 = 全球互联的"电脑邮政网"，数据被拆成一个个<strong>"包裹"（数据包）</strong>传输</li>
+      <li>展示："数据从你的手机 → 服务器"的示意动图或静态图</li>
+    </ul>
+    <div class="tip blue">🔑 记住三个词：<b>拆包 → 传输 → 重组</b></div>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>强调"拆包-传输-重组"三个词即可，不讲 TCP 细节，成人学员听懂"分包运输"就达标。可以现场寄一封真的信做类比演示。</p>
+  </div>
+</section>
+
+<!-- 页4 三角色 -->
+<section class="slide m1 nt" data-title="第1课时 · 页4 · 网络组成" data-group="模块一">
+  <header class="slide-head">
+    <span class="tag">第 1 课时</span>
+    <h2>页 4：网络的组成——三种角色</h2>
+    <span class="idx">4 / 53</span>
+  </header>
+  <div class="slide-body">
+    <div class="roles">
+      <div class="role r1"><b>📱 客户端</b>你的手机、电脑——<b>发出请求</b>的一方</div>
+      <div class="role r2"><b>🖥️ 服务器</b>存放网站/数据、7×24 小时开机的电脑——<b>提供服务</b>的一方</div>
+      <div class="role r3"><b>📡 网络设备</b>路由器、光猫、基站、海底光缆——<b>负责运送</b></div>
+    </div>
+    <p>一句话总结：<span class="hl">客户端问、服务器答、网络设备运</span></p>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>可现场演示"关掉 WiFi 用 4G 看同一网站"，说明网络路径可以不同；引导学员理解"设备是角色，不是品牌"。</p>
+  </div>
+</section>
+
+<!-- 页5 -->
+<section class="slide m1" data-title="第1课时 · 页5 · IP 地址" data-group="模块一">
+  <header class="slide-head">
+    <span class="tag">第 1 课时</span>
+    <h2>页 5：IP 地址——网络的"门牌号"</h2>
+    <span class="idx">5 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>每台上网设备都有一个唯一地址：<strong>IP 地址</strong>，如 <code>192.168.1.1</code>、<code>8.8.8.8</code></li>
+      <li>类比：快递需要门牌号，电脑找电脑需要 IP 地址</li>
+      <li>演示：在浏览器地址栏直接输入一个 IP，看能否打开网站</li>
+      <li>小知识：IPv4（xxx.xxx.xxx.xxx）快用完了 → <strong>IPv6</strong> 提供更多地址</li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>不要深入子网掩码等内容，点到"地址要有唯一性"即可。演示输入 IP 打开网站时，学员会很直观地理解"电脑只认数字"。</p>
+  </div>
+</section>
+
+<!-- 页6 -->
+<section class="slide m1" data-title="第1课时 · 页6 · 域名" data-group="模块一">
+  <header class="slide-head">
+    <span class="tag">第 1 课时</span>
+    <h2>页 6：域名——好记的"名字"</h2>
+    <span class="idx">6 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>问题引入："让所有人背 IP 地址不现实，怎么办？"</li>
+      <li><strong>域名</strong> = 给 IP 起的友好名字，如 <code>www.baidu.com</code></li>
+      <li>域名的结构（从右往左读）：
+        <div class="flow">
+          <span class="step">顶级域 .com / .cn</span><span class="arr">→</span>
+          <span class="step">二级域 baidu</span><span class="arr">→</span>
+          <span class="step">主机名 www</span>
+        </div>
+      </li>
+      <li>常见后缀含义：<code>.com</code> 商业、<code>.org</code> 组织、<code>.edu</code> 教育、<code>.gov</code> 政府、<code>.cn</code> 中国</li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>可让学员猜一猜 github.com 各段分别代表什么，活跃气氛；注意强调"从右往左读"。</p>
+  </div>
+</section>
+
+<!-- 页7 -->
+<section class="slide m1" data-title="第1课时 · 页7 · DNS" data-group="模块一">
+  <header class="slide-head">
+    <span class="tag">第 1 课时</span>
+    <h2>页 7：DNS——网络的"电话簿"</h2>
+    <span class="idx">7 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>你在地址栏输入 <code>www.baidu.com</code>，电脑怎么知道它的 IP？</li>
+      <li><strong>DNS（域名系统）</strong>：把域名翻译成 IP 的"全球电话簿"</li>
+      <li>完整流程：
+        <div class="flow">
+          <span class="step">输入域名</span><span class="arr">→</span>
+          <span class="step">DNS 查询</span><span class="arr">→</span>
+          <span class="step">得到 IP</span><span class="arr">→</span>
+          <span class="step">连接服务器</span>
+        </div>
+      </li>
+      <li>现场演示：终端 / 命令提示符输入 <code>ping www.baidu.com</code>，看域名解析出的 IP</li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>这是本课时最重要的一张图，建议把"域名→DNS→IP→服务器"四步流程图反复讲两遍，并让学员自己复述一遍。</p>
+  </div>
+</section>
+
+<!-- 页8 -->
+<section class="slide m1" data-title="第1课时 · 页8 · 实操：解剖网址" data-group="模块一">
+  <header class="slide-head">
+    <span class="tag">第 1 课时 · 实操</span>
+    <h2>页 8：动手环节——"解剖"你正在用的网址</h2>
+    <span class="idx">8 / 53</span>
+  </header>
+  <div class="slide-body dense">
+    <ol class="steps">
+      <li>打开浏览器，全班各自访问任意网站，<strong>观察地址栏</strong></li>
+      <li>找出其中的：<strong>协议、域名、路径</strong>（老师逐个指认）</li>
+      <li>课堂小练习：<code>https://www.bilibili.com/video/123</code> 里哪些是域名？</li>
+      <li>课后小任务：回家向家人解释"IP 地址和域名有什么区别"</li>
+    </ol>
+    <div class="tip">🛠️ 卡住时提示：地址栏里<b>第一个冒号前是协议，第一个斜杠前是域名</b></div>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>本页是实操页，留足 10-15 分钟；让学员轮流报出自己网址里的各段，老师逐个确认。</p>
+  </div>
+</section>
+
+<!-- 页9 -->
+<section class="slide m1" data-title="第2课时 · 页9 · 回顾与引入" data-group="模块一">
+  <header class="slide-head">
+    <span class="tag">第 2 课时</span>
+    <h2>页 9：上节回顾与引入</h2>
+    <span class="idx">9 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>快速复习（举手抢答）：
+        <ul>
+          <li>客户端 / 服务器 / 网络设备各是什么？</li>
+          <li>IP 地址、域名、DNS 分别干什么？</li>
+        </ul>
+      </li>
+      <li>新问题：你的电脑找到服务器之后，<strong>它们之间怎么"说话"？</strong></li>
+      <li>本课目标：听懂<strong>"请求-响应"模型</strong>，看懂浏览器里的"网络面板"</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 页10 -->
+<section class="slide m1" data-title="第2课时 · 页10 · 请求与响应" data-group="模块一">
+  <header class="slide-head">
+    <span class="tag">第 2 课时</span>
+    <h2>页 10：请求与响应——服务器版的"点餐"</h2>
+    <span class="idx">10 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>餐厅场景：你报菜名（<strong>请求 request</strong>）→ 服务员上菜（<strong>响应 response</strong>）</li>
+      <li>角色映射：浏览器 = 你的嘴和耳朵；服务器 = 后厨；<strong>HTTP</strong> = 服务员手里的"点单规范"</li>
+      <li><strong>HTTP 协议</strong>：浏览器和服务器之间约定好的"说话格式"（超文本传输协议）</li>
+      <li>流程：
+        <div class="flow">
+          <span class="step">浏览器（请求）</span><span class="arr">→</span>
+          <span class="step">服务器（响应）</span><span class="arr">→</span>
+          <span class="step">浏览器显示网页</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>点餐比喻本课时反复使用，之后讲 GET/POST/状态码时都回到这个比喻，帮学员建立统一心智模型。</p>
+  </div>
+</section>
+
+<!-- 页11 -->
+<section class="slide m1" data-title="第2课时 · 页11 · GET 与 POST" data-group="模块一">
+  <header class="slide-head">
+    <span class="tag">第 2 课时</span>
+    <h2>页 11：HTTP 的两类"点单方式"——GET 与 POST</h2>
+    <span class="idx">11 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li><strong>GET</strong>：像"念出菜名"——把要求写在网址里，用于查看 / 获取数据（安全、可分享）<br>
+        <span class="sub">例：</span><code>https://www.baidu.com/s?wd=苹果</code><span class="sub">（搜索词就在网址里）</span></li>
+      <li><strong>POST</strong>：像"写菜单递给后厨"——数据放在消息体里，用于提交表单、登录、发帖<br>
+        <span class="sub">例：登录时输入的用户名密码不会出现在网址里</span></li>
+    </ul>
+    <div class="tip blue">一句话总结：<b>GET 用于"要东西"，POST 用于"交东西"</b></div>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>现场演示百度搜索，让学员看地址栏里 wd= 后面就是搜索词——GET 立刻变得直观；再演示登录页，提问"密码去哪了？"引出 POST。</p>
+  </div>
+</section>
+
+<!-- 页12 状态码（无标题） -->
+<section class="slide m1 nt" data-title="第2课时 · 页12 · 状态码" data-group="模块一">
+  <header class="slide-head">
+    <span class="tag">第 2 课时</span>
+    <h2>页 12：状态码——服务器的"回话"</h2>
+    <span class="idx">12 / 53</span>
+  </header>
+  <div class="slide-body dense">
+    <p>服务器每次响应都带一个三位数"状态码"，告诉浏览器结果如何：</p>
+    <div class="status">
+      <div class="card s2"><b>🟢 2xx 成功</b>200 一切正常</div>
+      <div class="card s3"><b>🟡 3xx 跳转</b>301/302 内容搬家了，自动转到新地址</div>
+      <div class="card s4"><b>🔴 4xx 客户端的错</b>404 你要的东西不存在 · 403 没权限</div>
+      <div class="card s5"><b>🔴 5xx 服务器的错</b>500 服务器自己出故障了</div>
+    </div>
+    <ul>
+      <li>互动：故意输入一个不存在的网址后缀，观察 404 页面</li>
+    </ul>
+    <div class="tip">🧠 记忆口诀：<b>4 开头是你找错了，5 开头是对方坏了</b></div>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>告诉学员"以后遇到网页打不开，看状态码猜是谁的锅"，把知识变成实用技能。</p>
+  </div>
+</section>
+
+<!-- 页13 -->
+<section class="slide m1" data-title="第2课时 · 页13 · URL 结构" data-group="模块一">
+  <header class="slide-head">
+    <span class="tag">第 2 课时</span>
+    <h2>页 13：URL 结构拆解——网址的"完整地址单"</h2>
+    <span class="idx">13 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>完整格式：<code>协议://域名:端口/路径?参数#锚点</code></li>
+      <li>逐段举例拆解真实网址：
+        <div class="flow">
+          <span class="step">https 协议</span><span class="arr">→</span>
+          <span class="step">www.taobao.com 域名</span><span class="arr">→</span>
+          <span class="step">/search 路径</span><span class="arr">→</span>
+          <span class="step">?q=手机 参数</span>
+        </div>
+        <span class="sub">路径 = 在服务器上的哪个"文件夹"；参数 = 给服务器的附带要求</span>
+      </li>
+      <li>小练习：给出三个网址，让学员指认各段</li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>不要求学生背端口号，认识"网址是有结构的"即可。练习时优先用学员自己常用的网站。</p>
+  </div>
+</section>
+
+<!-- 页14 -->
+<section class="slide m1" data-title="第2课时 · 页14 · 实操：F12 看请求" data-group="模块一">
+  <header class="slide-head">
+    <span class="tag">第 2 课时 · 重点实操</span>
+    <h2>页 14：动手实验——用开发者工具"偷看"网络请求</h2>
+    <span class="idx">14 / 53</span>
+  </header>
+  <div class="slide-body dense">
+    <ol class="steps">
+      <li>按 <code>F12</code>（或右键 → 检查）打开浏览器开发者工具</li>
+      <li>切到<strong>「网络 Network」面板</strong>，刷新页面</li>
+      <li>观察：每一个文件都是一次请求（HTML、图片、CSS、JS……）；点开一条看状态码</li>
+      <li>引导发现：一个网页往往由<strong>几十上百个请求</strong>拼出来</li>
+      <li>任务：找到本页面的 HTML 请求，看它的状态码和大小</li>
+    </ol>
+    <div class="tip green">🎯 本课时核心实操，务必让每个学员都成功打开面板；可分组互助</div>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>这是模块一的核心实操，务必让每个学员都成功打开面板；助手或学员互助分组完成。提醒学员"看到一堆请求不要慌，只要会看状态码和类型就够"。</p>
+  </div>
+</section>
+
+<!-- 页15 -->
+<section class="slide m1" data-title="第2课时 · 页15 · HTTPS" data-group="模块一">
+  <header class="slide-head">
+    <span class="tag">第 2 课时</span>
+    <h2>页 15：HTTPS——给数据加把"锁"</h2>
+    <span class="idx">15 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>问题引入：你输入的密码在网络上"裸奔"吗？</li>
+      <li><strong>HTTPS</strong> = HTTP + 加密：数据在传输前被"上锁"，只有目标服务器能"开锁"</li>
+      <li>看图对比：
+        <ul>
+          <li><strong>HTTP</strong>：明信片，沿途人人可看</li>
+          <li><strong>HTTPS</strong>：密封信封，只有收信人可拆</li>
+        </ul>
+      </li>
+      <li>如何判断：看地址栏的 🔒 小锁图标；<span class="hl">有锁 = 加密连接</span></li>
+      <li>安全提醒：<strong>不在无锁（HTTP）的网站上输入密码和支付信息</strong></li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>用"明信片 vs 密封信封"讲透即可，不展开证书体系细节。可现场让学员检查自己常用网站的锁图标。</p>
+  </div>
+</section>
+
+<!-- 页16 小结（无标题） -->
+<section class="slide m1 nt" data-title="第2课时 · 页16 · 模块一小结" data-group="模块一">
+  <header class="slide-head">
+    <span class="tag">第 2 课时 · 小结</span>
+    <h2>页 16：本模块小结 + 思考题</h2>
+    <span class="idx">16 / 53</span>
+  </header>
+  <div class="slide-body">
+    <p class="lead">一张图串讲模块一</p>
+    <div class="flow">
+      <span class="step">输入域名</span><span class="arr">→</span>
+      <span class="step">DNS 解析</span><span class="arr">→</span>
+      <span class="step">找到服务器</span><span class="arr">→</span>
+      <span class="step">HTTP 请求</span><span class="arr">→</span>
+      <span class="step">服务器响应</span><span class="arr">→</span>
+      <span class="step">浏览器渲染</span>
+    </div>
+    <p class="lead">关键词卡</p>
+    <div class="kw">
+      <span>客户端</span><span>服务器</span><span>IP</span><span>域名</span><span>DNS</span>
+      <span>HTTP</span><span>GET/POST</span><span>状态码</span><span>HTTPS</span>
+    </div>
+    <p class="lead">思考题（下节课开场提问）</p>
+    <ol>
+      <li>网页返回后，浏览器是怎么把它"画"出来的？</li>
+      <li>一个网站上的"注册登录"功能，数据存在哪里？</li>
+    </ol>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>这两道思考题就是模块二的两条主线（前端渲染、后端存储），提前埋下悬念，下节课开头回收。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 模块二分隔页 -->
+<section class="slide section m2" data-title="模块二 · 网站前后端知识" data-group="模块二">
+  <div>
+    <div class="sec-num">模 块 二</div>
+    <h2>网站前后端知识</h2>
+    <div class="sec-range">第 3-4 课时 · 页 17-29</div>
+    <ul class="sec-goals">
+      <li><b>目标：</b>分清前端与后端，认识 HTML/CSS/JS 与数据库 / API</li>
+      <li>关键比喻：<b>房子的骨架 / 衣服 / 大脑 · 大仓库 · 点餐口</b></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 页17 -->
+<section class="slide m2" data-title="第3课时 · 页17 · 三件套比喻" data-group="模块二">
+  <header class="slide-head">
+    <span class="tag">第 3 课时</span>
+    <h2>页 17：引入——网页的"三件套"比喻</h2>
+    <span class="idx">17 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>回顾思考题：浏览器拿到 HTML 后如何"画出"页面？</li>
+      <li>把网页比作一栋房子：
+        <ul>
+          <li><strong>HTML</strong> = 房子的结构（墙、门、房间）</li>
+          <li><strong>CSS</strong> = 装修（颜色、家具、风格）</li>
+          <li><strong>JavaScript</strong> = 水电与电器（灯、电梯、智能家居——能动起来）</li>
+        </ul>
+      </li>
+      <li>结论：<strong>前端</strong> = 用户在浏览器里<span class="hl">看得见、摸得着</span>的一切</li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>三件套比喻贯穿本课时，每讲一个就贴回"房子"的图，保持画面感。</p>
+  </div>
+</section>
+
+<!-- 页18 -->
+<section class="slide m2" data-title="第3课时 · 页18 · HTML" data-group="模块二">
+  <header class="slide-head">
+    <span class="tag">第 3 课时</span>
+    <h2>页 18：HTML——网页的"骨架"</h2>
+    <span class="idx">18 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>全称：超文本标记语言（HyperText Markup Language）</li>
+      <li>最小网页长什么样（展示代码，不要求会写）：
+<pre><code>&lt;h1&gt;你好，世界！&lt;/h1&gt;
+&lt;p&gt;这是我的第一个网页。&lt;/p&gt;</code></pre>
+      </li>
+      <li>关键概念：<strong>标签</strong>（一对尖括号包起来的内容）——标签 = 给内容贴的"标签牌"</li>
+      <li>常见标签：<code>&lt;h1&gt;~&lt;h6&gt;</code> 标题、<code>&lt;p&gt;</code> 段落、<code>&lt;a&gt;</code> 链接、<code>&lt;img&gt;</code> 图片</li>
+      <li>演示：右键网页 → 「查看网页源代码」，看真实网站的 HTML</li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>让学员亲眼看到"任何网站都能看源代码"这件事本身就很震撼，是很好的动机激发点。鼓励学员"随便看看"大厂的网页结构。</p>
+  </div>
+</section>
+
+<!-- 页19 -->
+<section class="slide m2" data-title="第3课时 · 页19 · CSS" data-group="模块二">
+  <header class="slide-head">
+    <span class="tag">第 3 课时</span>
+    <h2>页 19：CSS——网页的"衣服"</h2>
+    <span class="idx">19 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>全称：层叠样式表（Cascading Style Sheets）</li>
+      <li>分工：HTML 管<strong>"有什么"</strong>，CSS 管<strong>"长什么样"</strong></li>
+      <li>示例对照（同一段 HTML，两种 CSS）：
+<pre><code><span class="cm">/* 把标题变成红色大号字 */</span>
+h1 { color: red; font-size: 48px; }</code></pre>
+      </li>
+      <li>一句话：改 CSS 就能让同一个页面<strong>"换个皮肤"</strong></li>
+      <li>演示：在开发者工具里改颜色 / 字号，页面<strong>立即变化</strong></li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>本页必做现场演示——F12 → Elements → 改一个颜色，页面实时变化，即时反馈效果远超口头讲解，成人学员最爱这一步。</p>
+  </div>
+</section>
+
+<!-- 页20 -->
+<section class="slide m2" data-title="第3课时 · 页20 · JavaScript" data-group="模块二">
+  <header class="slide-head">
+    <span class="tag">第 3 课时</span>
+    <h2>页 20：JavaScript——网页的"大脑"</h2>
+    <span class="idx">20 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>让网页<strong>动起来</strong>：点击弹窗、轮播图、表单校验、点赞计数……</li>
+      <li>示例：一行代码弹出提示框
+<pre><code>alert('你好！');</code></pre>
+      </li>
+      <li>关系总结：HTML 是骨、CSS 是皮、<strong>JavaScript 是神经系统</strong></li>
+      <li>演示：地址栏输入 <code>javascript:alert('hi')</code>，或控制台执行一行代码</li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>JS 只做"它能干什么"的展示，语法不展开——本课目标是建立"三件套分工"的心智模型。</p>
+  </div>
+</section>
+
+<!-- 页21 -->
+<section class="slide m2" data-title="第3课时 · 页21 · 实操：第一个网页" data-group="模块二">
+  <header class="slide-head">
+    <span class="tag">第 3 课时 · 核心实操</span>
+    <h2>页 21：动手环节——用记事本写出第一个网页</h2>
+    <span class="idx">21 / 53</span>
+  </header>
+  <div class="slide-body dense">
+    <ol class="steps">
+      <li>新建文本文件，改名 <code>index.html</code></li>
+      <li>粘贴模板：几行 HTML + 一行 CSS + 一行 JS（老师提供现成模板）</li>
+      <li>双击用浏览器打开 → <strong>看到自己的第一个网页！</strong></li>
+      <li>现场自由发挥：改标题文字、换颜色、加一张图片</li>
+      <li>展示学员作品（投影或截图）</li>
+    </ol>
+    <div class="tip">🛠️ 用「记事本 / 文本编辑」而非代码编辑器，排除工具干扰，专注"文件 → 浏览器"这条链路</div>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>模板代码提前准备好（HTML+CSS+JS 各几行）。本页是模块二第一个高光时刻，多表扬、多展示。</p>
+  </div>
+</section>
+
+<!-- 页22 前端小结（无标题） -->
+<section class="slide m2 nt" data-title="第3课时 · 页22 · 前端小结" data-group="模块二">
+  <header class="slide-head">
+    <span class="tag">第 3 课时 · 小结</span>
+    <h2>页 22：前端小结 + 引出后端</h2>
+    <span class="idx">22 / 53</span>
+  </header>
+  <div class="slide-body">
+    <p class="lead">前端知识地图</p>
+    <div class="flow">
+      <span class="step">HTML（结构）</span><span class="arr">+</span>
+      <span class="step">CSS（样式）</span><span class="arr">+</span>
+      <span class="step">JavaScript（行为）</span><span class="arr">=</span>
+      <span class="step">浏览器里的一切</span>
+    </div>
+    <ul>
+      <li>新问题：你在网页上"注册"了一个账号，<strong>这个账号数据存在哪？</strong></li>
+      <li>引出后端：总有些事情不能在你电脑上完成——数据要存到"别处"，算力要用"别处的电脑"</li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>用"注册账号关掉浏览器再打开还在"这个日常体验，让学员自己意识到"肯定有个地方存着我的数据"，顺势引出后端。</p>
+  </div>
+</section>
+
+<!-- 页23 前后端对比表（无标题） -->
+<section class="slide m2 nt" data-title="第4课时 · 页23 · 什么是后端" data-group="模块二">
+  <header class="slide-head">
+    <span class="tag">第 4 课时</span>
+    <h2>页 23：什么是后端——你看不见的那一半</h2>
+    <span class="idx">23 / 53</span>
+  </header>
+  <div class="slide-body dense">
+    <p><strong>后端</strong>：运行在服务器上、用户看不见的代码——负责<strong>存数据、算逻辑、验身份</strong></p>
+    <table>
+      <thead><tr><th></th><th>前端（浏览器里）</th><th>后端（服务器上）</th></tr></thead>
+      <tbody>
+        <tr><td><b>负责什么</b></td><td>展示与交互</td><td>数据处理与存储</td></tr>
+        <tr><td><b>用什么技术</b></td><td>HTML / CSS / JS</td><td>Python、Java、Node.js、Go…</td></tr>
+        <tr><td><b>用户能看见吗</b></td><td>能</td><td>不能</td></tr>
+        <tr><td><b>例子</b></td><td>页面布局、按钮点击</td><td>登录验证、订单计算</td></tr>
+      </tbody>
+    </table>
+    <div class="tip">🔑 一句话：<b>前端给用户看，后端替用户干活</b></div>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>反复强调"前端给用户看，后端替用户干活"，这是本课时的主心骨；可让学员轮流念这一句。</p>
+  </div>
+</section>
+
+<!-- 页24 -->
+<section class="slide m2" data-title="第4课时 · 页24 · 数据库" data-group="模块二">
+  <header class="slide-head">
+    <span class="tag">第 4 课时</span>
+    <h2>页 24：数据存哪里——数据库，网站的"大仓库"</h2>
+    <span class="idx">24 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>场景：淘宝几亿件商品、你的注册信息，都存在<strong>数据库</strong>里</li>
+      <li>数据库 = 结构化的"巨型电子表格仓库"，可以快速查找、修改</li>
+      <li>常用数据库混个脸熟：<code>MySQL</code>、<code>PostgreSQL</code>、<code>MongoDB</code></li>
+      <li>关键认知：<span class="hl">前端不直接碰数据库，后端代码负责读写数据库</span></li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>不必讲 SQL，重点讲"数据集中存在服务器端的数据库里，后端代码是唯一管理员"。可用"超市仓库管理员"比喻后端。</p>
+  </div>
+</section>
+
+<!-- 页25 -->
+<section class="slide m2" data-title="第4课时 · 页25 · API" data-group="模块二">
+  <header class="slide-head">
+    <span class="tag">第 4 课时</span>
+    <h2>页 25：前后端怎么配合——API 是"对接口令"</h2>
+    <span class="idx">25 / 53</span>
+  </header>
+  <div class="slide-body dense">
+    <ul>
+      <li><strong>API（应用程序接口）</strong>：前后端之间约定好的"传话暗号"</li>
+      <li>生活比喻：API = 餐厅的"菜单 + 点餐口"——你不用进后厨，按菜单点，后厨按菜单出</li>
+      <li>一次完整的"点餐"：
+        <div class="flow vertical">
+          <div class="row"><span class="step">前端</span><span class="note">发起 API 请求（要"用户列表"）</span></div>
+          <div class="arr">↓</div>
+          <div class="row"><span class="step">后端</span><span class="note">收到请求，处理逻辑</span></div>
+          <div class="arr">↓</div>
+          <div class="row"><span class="step">数据库</span><span class="note">查询 / 写入数据</span></div>
+          <div class="arr">↓</div>
+          <div class="row"><span class="step">后端</span><span class="note">把数据"装盘"返回</span></div>
+          <div class="arr">↓</div>
+          <div class="row"><span class="step">前端</span><span class="note">接收数据，渲染成表格</span></div>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>全课程最重要的流程图，建议画在黑板上，让学员自己复述一遍"前端→后端→数据库→后端→前端"。</p>
+  </div>
+</section>
+
+<!-- 页26 -->
+<section class="slide m2" data-title="第4课时 · 页26 · 后端语言" data-group="模块二">
+  <header class="slide-head">
+    <span class="tag">第 4 课时</span>
+    <h2>页 26：后端用什么语言写——混个脸熟</h2>
+    <span class="idx">26 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li><strong>Python</strong>（Django / Flask）：数据分析、AI、快速开发</li>
+      <li><strong>Java</strong>（Spring）：大型企业系统、银行电商</li>
+      <li><strong>Node.js</strong>（JavaScript 写的后端）：前后端语言统一，初创团队爱用</li>
+      <li><strong>Go</strong>：高并发服务</li>
+    </ul>
+    <div class="tip blue">核心观点：<b>学后端 ≠ 必须背语言</b>；本课程只要求"知道世界上有这么些角色"</div>
+    <p>职业小科普：<strong>前端工程师</strong> · <strong>后端工程师</strong> · <strong>全栈工程师</strong>（前后端都会）</p>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>成人学员常问"我该学哪个"，统一回答：先搞懂架构，语言是工具，入门阶段差别不大。按求职意向再细分。</p>
+  </div>
+</section>
+
+<!-- 页27 -->
+<section class="slide m2" data-title="第4课时 · 页27 · 请求旅程" data-group="模块二">
+  <header class="slide-head">
+    <span class="tag">第 4 课时 · 情景剧</span>
+    <h2>页 27：一次完整请求的"旅程"（复习 + 串讲）</h2>
+    <span class="idx">27 / 53</span>
+  </header>
+  <div class="slide-body dense">
+    <p class="lead">完整链路情景剧（老师当服务器、学员当浏览器，现场演一遍）</p>
+    <ol class="steps">
+      <li>在浏览器输入网址、回车（<strong>发起请求</strong>）</li>
+      <li>DNS 找到服务器地址</li>
+      <li>请求到达服务器 → 后端代码处理（需要时<strong>读写数据库</strong>）</li>
+      <li>服务器返回 HTML / CSS / JS → 浏览器渲染成页面</li>
+      <li>点击"登录"→ 前端把密码交给后端 → 后端验证 → 返回结果</li>
+    </ol>
+    <div class="tip green">🗣️ 学员任务：两人一组，用"浏览器-服务器-数据库"三个词复述这个故事</div>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>情景剧形式在成人班效果极佳，务必让学员动嘴复述，记忆才牢。可准备写有"浏览器/服务器/数据库"的牌子当道具。</p>
+  </div>
+</section>
+
+<!-- 页28 -->
+<section class="slide m2" data-title="第4课时 · 页28 · 部署上线" data-group="模块二">
+  <header class="slide-head">
+    <span class="tag">第 4 课时</span>
+    <h2>页 28：网站上线——云服务器与部署（概念了解）</h2>
+    <span class="idx">28 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>你自己电脑上的网站别人访问不到 → 需要<strong>部署</strong>到 7×24 开机的服务器上</li>
+      <li><strong>云服务器</strong>：向云厂商"租"一台远程电脑（阿里云、腾讯云、AWS……）</li>
+      <li><strong>部署</strong> = 把代码从你的电脑"搬到"服务器上并启动</li>
+      <li>完整链路收尾：
+        <div class="flow">
+          <span class="step">代码</span><span class="arr">→</span>
+          <span class="step">GitHub</span><span class="arr">→</span>
+          <span class="step">服务器</span><span class="arr">→</span>
+          <span class="step">全球用户访问</span>
+        </div>
+      </li>
+      <li>预告：模块三就用 GitHub Pages 免费把网页放上网！</li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>本页是模块二与模块三的桥梁，埋下"我们马上要真的发布网站"的期待，让学员带着目标进入下一模块。</p>
+  </div>
+</section>
+
+<!-- 页29 小结（无标题） -->
+<section class="slide m2 nt" data-title="第4课时 · 页29 · 模块二小结" data-group="模块二">
+  <header class="slide-head">
+    <span class="tag">第 4 课时 · 小结</span>
+    <h2>页 29：模块二小结 + 思考题</h2>
+    <span class="idx">29 / 53</span>
+  </header>
+  <div class="slide-body">
+    <p class="lead">知识地图</p>
+    <div class="flow">
+      <span class="step">前端（HTML/CSS/JS）</span><span class="arr">＋</span>
+      <span class="step">后端（语言＋数据库＋API）</span><span class="arr">＝</span>
+      <span class="step">一个完整网站</span>
+    </div>
+    <div class="kw">
+      <span>前端</span><span>后端</span><span>数据库</span><span>API</span><span>部署</span><span>云服务器</span><span>全栈</span>
+    </div>
+    <p class="lead">思考题（下节课开场）</p>
+    <ol>
+      <li>你的代码改来改去，怎么知道哪一版才是"能用的那版"？</li>
+      <li>万一电脑坏了，代码全没了怎么办？</li>
+    </ol>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>这两道题直指"版本控制"的痛点，为 Git / GitHub 出场做铺垫——让学员先"疼"一下，再给解药。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 模块三分隔页 -->
+<section class="slide section m3" data-title="模块三 · GitHub 与代码托管平台" data-group="模块三">
+  <div>
+    <div class="sec-num">模 块 三</div>
+    <h2>GitHub 与代码托管平台</h2>
+    <div class="sec-range">第 5-6 课时 · 页 30-45</div>
+    <ul class="sec-goals">
+      <li><b>目标：</b>会用 Git / GitHub 基础操作，发布个人网页</li>
+      <li>关键比喻：<b>游戏存档 · 百度网盘 · 朋友圈 · 免费发布</b></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 页30 -->
+<section class="slide m3" data-title="第5课时 · 页30 · 版本控制痛点" data-group="模块三">
+  <header class="slide-head">
+    <span class="tag">第 5 课时</span>
+    <h2>页 30：痛点引入——你的文件为什么需要"后悔药"</h2>
+    <span class="idx">30 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>场景剧：写论文改了一周 → 老板说"还是用第一版吧" → 你崩溃</li>
+      <li>大家平时怎么解决？<strong>"另存为 final 版 / final2 版 / 最终版 / 打死不改版"</strong>（全场会心一笑）</li>
+      <li>软件工程师的解法：<strong>版本控制</strong>——给每次修改拍照存档，随时回退、随时对比</li>
+      <li>本课目标：认识 Git（工具）和 GitHub（平台），亲手把代码"存起来"</li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>先用文件命名梗引起共鸣，学员立刻理解版本控制的必要性。可以现场征集大家"最离谱的另存为命名"。</p>
+  </div>
+</section>
+
+<!-- 页31 -->
+<section class="slide m3" data-title="第5课时 · 页31 · Git" data-group="模块三">
+  <header class="slide-head">
+    <span class="tag">第 5 课时</span>
+    <h2>页 31：Git 是什么——代码的"存档器"</h2>
+    <span class="idx">31 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li><strong>Git</strong>：安装在电脑上的版本控制软件，帮你管理代码的所有版本</li>
+      <li>三个核心操作（配示意图）：
+        <ul>
+          <li><code>add</code> —— 把改动<strong>"装进篮子"</strong>（暂存）</li>
+          <li><code>commit</code> —— <strong>拍照存档</strong>，打一个版本号（提交）</li>
+          <li>随时可以<strong>回到任意一个存档</strong>，像游戏读档</li>
+        </ul>
+      </li>
+      <li>类比：Git 像游戏的<strong>存档 / 读档系统</strong>，commit 就是"保存游戏"</li>
+      <li>现场演示：终端敲 <code>git init</code> → <code>git add</code> → <code>git commit</code> 的完整过程</li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>演示时用「存档游戏进度」的比喻反复解释三个命令，不要求学员记住命令细节，第 6 课时再反复练。</p>
+  </div>
+</section>
+
+<!-- 页32 -->
+<section class="slide m3" data-title="第5课时 · 页32 · GitHub" data-group="模块三">
+  <header class="slide-head">
+    <span class="tag">第 5 课时</span>
+    <h2>页 32：GitHub 是什么——代码的"云端仓库 + 社交平台"</h2>
+    <span class="idx">32 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li><strong>GitHub</strong>：全球最大的代码托管网站（代码界的"朋友圈 + 百度网盘"）</li>
+      <li>它的价值：
+        <ul>
+          <li>☁️ <strong>云端备份</strong>：代码存到云端，电脑坏了也不丢</li>
+          <li>🤝 <strong>团队协作</strong>：多人同时改一份代码不打架</li>
+          <li>🌍 <strong>开源社区</strong>：全球程序员在这里分享、学习代码</li>
+          <li>📄 <strong>个人名片</strong>：程序员找工作的重要履历</li>
+        </ul>
+      </li>
+      <li>展示：GitHub 上知名项目（Linux 内核、Vue、TensorFlow）的页面</li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>现场打开 github.com 展示真实界面（仓库页、提交历史页），比任何截图都有说服力。</p>
+  </div>
+</section>
+
+<!-- 页33 -->
+<section class="slide m3" data-title="第5课时 · 页33 · Git 与 GitHub 关系" data-group="模块三">
+  <header class="slide-head">
+    <span class="tag">第 5 课时</span>
+    <h2>页 33：Git 与 GitHub 的关系——本地存档 vs 云端仓库</h2>
+    <span class="idx">33 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>一句话：<strong>Git 是本地工具</strong>（自己电脑上的存档器），<strong>GitHub 是云端平台</strong>（大家的共享仓库）</li>
+      <li>工作流总览：
+        <div class="flow">
+          <span class="step">本地修改</span><span class="arr">→</span>
+          <span class="step">git add</span><span class="arr">→</span>
+          <span class="step">git commit（本地存档）</span><span class="arr">→</span>
+          <span class="step">git push（推到云端）</span>
+        </div>
+      </li>
+      <li>反向操作：<code>git pull</code> / <code>git clone</code>（从云端取回）</li>
+      <li>本课程只需记住五个词：<code>add</code>、<code>commit</code>、<code>push</code>、<code>pull</code>、<code>clone</code></li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>画一张"本地电脑 ↔ GitHub 云端"的箭头图，标出 push / pull 两个方向，本课时反复指这张图。</p>
+  </div>
+</section>
+
+<!-- 页34 -->
+<section class="slide m3" data-title="第5课时 · 页34 · 实操：注册账号" data-group="模块三">
+  <header class="slide-head">
+    <span class="tag">第 5 课时 · 核心实操</span>
+    <h2>页 34：动手环节——注册 GitHub 账号</h2>
+    <span class="idx">34 / 53</span>
+  </header>
+  <div class="slide-body dense">
+    <ol class="steps">
+      <li>打开 <code>github.com</code> → 点 <strong>Sign up</strong></li>
+      <li>填写邮箱、设置密码、起用户名（提示：用户名是公开名片，建议用英文名 / 拼音）</li>
+      <li>完成邮箱验证</li>
+    </ol>
+    <p class="lead">常见坑提前说</p>
+    <ul>
+      <li>网络访问慢 / 验证码 → 耐心等待或更换网络</li>
+      <li>用户名被占用 → 加数字或下划线</li>
+      <li>密码强度要求 → 大小写 + 数字 + 符号</li>
+    </ul>
+    <div class="tip">✅ 学员完成注册后互相检查用户名格式</div>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>预留 15 分钟；访问慢的学员可改用 Gitee 码云注册（同界面逻辑），但建议主推 GitHub；把"注册账号"做成全班统一动作，避免进度差。</p>
+  </div>
+</section>
+
+<!-- 页35 -->
+<section class="slide m3" data-title="第5课时 · 页35 · 实操：建仓上传" data-group="模块三">
+  <header class="slide-head">
+    <span class="tag">第 5 课时 · 核心实操</span>
+    <h2>页 35：动手环节——创建第一个仓库并上传代码</h2>
+    <span class="idx">35 / 53</span>
+  </header>
+  <div class="slide-body dense">
+    <p class="lead">新建仓库（Repository）</p>
+    <ol class="steps">
+      <li>点 <strong>New repository</strong> → 起名 <code>my-first-website</code> → 勾选 README → Create</li>
+      <li>认识仓库页：README、提交记录、文件列表、绿色 <strong>Code</strong> 按钮</li>
+    </ol>
+    <p class="lead">上传第 3 课时做的 <code>index.html</code></p>
+    <ul>
+      <li>方式一（简单）：<strong>网页上传</strong>——Add file → Upload files，把文件拖进去即可</li>
+      <li>方式二（正规）：<strong>命令行</strong>——老师演示 git 五连命令（add → commit → push）</li>
+    </ul>
+    <div class="tip green">🎉 成果确认：打开 github.com 自己的仓库，看到 index.html！</div>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>第一遍用网页上传保证人人成功，命令行推送作为"进阶演示"；本页成就感极强，务必留足时间让学员刷新页面看到自己的代码。</p>
+  </div>
+</section>
+
+<!-- 页36 平台横评（无标题） -->
+<section class="slide m3 nt" data-title="第5课时 · 页36 · 平台横评" data-group="模块三">
+  <header class="slide-head">
+    <span class="tag">第 5 课时</span>
+    <h2>页 36：同类平台横评——GitHub 不是唯一选择</h2>
+    <span class="idx">36 / 53</span>
+  </header>
+  <div class="slide-body">
+    <table>
+      <thead><tr><th>平台</th><th>特点</th><th>谁在用</th></tr></thead>
+      <tbody>
+        <tr><td><b>GitHub</b></td><td>全球最大、开源氛围浓、生态最全</td><td>全球开发者</td></tr>
+        <tr><td><b>Gitee 码云</b></td><td>国内访问快、中文界面</td><td>国内个人 / 企业</td></tr>
+        <tr><td><b>GitLab</b></td><td>私密仓库免费多、企业级功能强</td><td>企业内部</td></tr>
+        <tr><td><b>Bitbucket</b></td><td>与 Atlassian 工具集成</td><td>团队协作</td></tr>
+      </tbody>
+    </table>
+    <div class="tip blue">结论：<b>学会 GitHub，其他平台触类旁通</b>——核心都是 Git 那套操作</div>
+    <p class="sub">小知识：GitHub 被微软收购 · GitLab 可自建 · Gitee 是国内备选</p>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>成人学员常有"国内访问 GitHub 慢"的顾虑，此处正面回应并给方案（镜像加速、或直接用 Gitee），避免学员卡在第一步放弃。</p>
+  </div>
+</section>
+
+<!-- 页37 小结（无标题） -->
+<section class="slide m3 nt" data-title="第5课时 · 页37 · 小结" data-group="模块三">
+  <header class="slide-head">
+    <span class="tag">第 5 课时 · 小结</span>
+    <h2>页 37：模块三前半小结</h2>
+    <span class="idx">37 / 53</span>
+  </header>
+  <div class="slide-body">
+    <div class="kw">
+      <span>版本控制</span><span>Git</span><span>add</span><span>commit</span><span>push</span>
+      <span>pull</span><span>clone</span><span>仓库</span><span>GitHub / Gitee / GitLab</span>
+    </div>
+    <p class="lead">一句话总结</p>
+    <div class="flow">
+      <span class="step">Git 存档</span><span class="arr">→</span>
+      <span class="step">GitHub 上云</span><span class="arr">→</span>
+      <span class="step">push 上传</span><span class="arr">→</span>
+      <span class="step">pull 取回</span>
+    </div>
+    <p>预告下节课：把网页真正<strong>发布上线</strong>（GitHub Pages），并体验"团队协作"的 Pull Request 流程</p>
+  </div>
+</section>
+
+<!-- 页38 -->
+<section class="slide m3" data-title="第6课时 · 页38 · 回顾热身" data-group="模块三">
+  <header class="slide-head">
+    <span class="tag">第 6 课时</span>
+    <h2>页 38：上节回顾 + 热身</h2>
+    <span class="idx">38 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>快速抢答：<code>add</code> / <code>commit</code> / <code>push</code> 分别是什么意思？
+        <ul>
+          <li>用三个比喻考：<strong>装篮子 · 拍照片 · 寄到云端</strong></li>
+        </ul>
+      </li>
+      <li>热身任务：打开自己昨天的仓库，找到 <code>index.html</code></li>
+      <li>本课主线：<strong>今天，让你的网页被全世界访问到！</strong></li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>以"发布上线"为最终目标组织全课时，每步都指向这个成果，成人学员动力最足。</p>
+  </div>
+</section>
+
+<!-- 页39 -->
+<section class="slide m3" data-title="第6课时 · 页39 · GitHub Pages" data-group="模块三">
+  <header class="slide-head">
+    <span class="tag">第 6 课时</span>
+    <h2>页 39：GitHub Pages——免费的个人网站服务</h2>
+    <span class="idx">39 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li><strong>GitHub Pages</strong>：GitHub 免费帮你把仓库里的网页发布到互联网</li>
+      <li>你的网站将获得一个全球可访问的网址：<br>
+        <code>https://你的用户名.github.io/仓库名/</code></li>
+      <li>适用场景：个人主页、简历、项目展示页（静态网站）</li>
+      <li>原理回顾：其实就是在 GitHub 的服务器上<strong>"部署"</strong>了你的网页（呼应页 28）</li>
+    </ul>
+    <div class="tip green">✨ 关键词：<b>免费 · 永久 · 全球可访问</b> —— 全课程的高光时刻！</div>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>强调"免费、永久、全球可访问"三个关键词；这是整个课程的高光时刻，情绪渲染到位。</p>
+  </div>
+</section>
+
+<!-- 页40 -->
+<section class="slide m3" data-title="第6课时 · 页40 · 实操：发布网站" data-group="模块三">
+  <header class="slide-head">
+    <span class="tag">第 6 课时 · 核心实操</span>
+    <h2>页 40：动手环节——一键发布你的网站</h2>
+    <span class="idx">40 / 53</span>
+  </header>
+  <div class="slide-body dense">
+    <ol class="steps">
+      <li>仓库 <strong>Settings → Pages</strong></li>
+      <li>Source 选 <strong>Deploy from a branch</strong> → 分支选 <code>main</code> → <strong>Save</strong></li>
+      <li>等待 1-2 分钟 → 点击出现的网址</li>
+    </ol>
+    <p class="lead">验收标准</p>
+    <ul>
+      <li>手机和电脑都能打开你的网站，网址形如 <code>xxx.github.io/…</code></li>
+      <li>常见问题：页面没更新（等一会儿 / 刷新）、路径大小写、文件名必须是 <code>index.html</code></li>
+    </ul>
+    <div class="tip green">🎊 全班庆祝：互相访问同学的作品网址！</div>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>发布等待期正好用来讲解页 41 的内容，别让学员干等；访问慢 / 失败时用国内平台替代方案兜底。</p>
+  </div>
+</section>
+
+<!-- 页41 -->
+<section class="slide m3" data-title="第6课时 · 页41 · 实操：更新推送" data-group="模块三">
+  <header class="slide-head">
+    <span class="tag">第 6 课时 · 核心实操</span>
+    <h2>页 41：动手环节——修改代码并"推送"更新（版本控制实战）</h2>
+    <span class="idx">41 / 53</span>
+  </header>
+  <div class="slide-body dense">
+    <p class="lead">体验完整闭环：改代码 → 提交 → 上线</p>
+    <ol class="steps">
+      <li>本地修改 <code>index.html</code>（换个标题颜色 / 加一行自我介绍）</li>
+      <li><code>git add .</code> → <code>git commit -m "更新标题颜色"</code> <span class="sub">（提交信息要写清楚改了什么）</span></li>
+      <li><code>git push origin main</code></li>
+      <li>刷新线上网址 → <strong>看到新版本！</strong></li>
+    </ol>
+    <ul>
+      <li>引导观察：GitHub 仓库的 Commits 记录里多了两条"存档"，点开可对比新旧</li>
+      <li>价值升华：<strong>每一次提交都是可回退的脚印</strong></li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>让学员亲手体验"改-存-传-线上变化"的完整循环，是理解 Git 精髓的关键；至少循环两遍。</p>
+  </div>
+</section>
+
+<!-- 页42 -->
+<section class="slide m3" data-title="第6课时 · 页42 · Pull Request" data-group="模块三">
+  <header class="slide-head">
+    <span class="tag">第 6 课时</span>
+    <h2>页 42：团队协作初体验——Pull Request 是什么</h2>
+    <span class="idx">42 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>场景：两个人同时改一个仓库会怎样？（可现场制造冲突演示，或放 GIF）</li>
+      <li>专业协作流程：
+        <div class="flow">
+          <span class="step">Fork（复制一份）</span><span class="arr">→</span>
+          <span class="step">改代码</span><span class="arr">→</span>
+          <span class="step">Pull Request（申请合并）</span><span class="arr">→</span>
+          <span class="step">审核</span><span class="arr">→</span>
+          <span class="step">合并</span>
+        </div>
+      </li>
+      <li>通俗解释：PR = 你改好了别人的代码，礼貌地<strong>"提交申请"</strong>，主人审核后决定收不收</li>
+      <li>现场演示（老师操作）：在仓库里开一个 Issue，或展示一个真实开源项目的 PR 列表</li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>本页目标是"见过、听过、不害怕"，不要求学员独立操作 PR；给开源项目提 Issue 可作课后拓展任务。</p>
+  </div>
+</section>
+
+<!-- 页43 -->
+<section class="slide m3" data-title="第6课时 · 页43 · 开源文化" data-group="模块三">
+  <header class="slide-head">
+    <span class="tag">第 6 课时</span>
+    <h2>页 43：开源文化——为什么程序员愿意免费分享代码</h2>
+    <span class="idx">43 / 53</span>
+  </header>
+  <div class="slide-body">
+    <ul>
+      <li>案例故事：Linux 内核、维基百科、你正在用的软件背后都有开源项目</li>
+      <li><strong>开源</strong> = 源代码公开，任何人可以看、学、改、用</li>
+      <li>开源对个人的价值：
+        <ul>
+          <li>学别人怎么写代码</li>
+          <li>参与项目积累经验</li>
+          <li>简历加分</li>
+        </ul>
+      </li>
+      <li>伦理提醒：遵守许可证（License）；引用他人代码要署名</li>
+      <li>互动：你每天用的软件里，猜猜哪些是开源的？</li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>本页是价值观收尾，用"站在巨人肩膀上"收束，给成人学员埋下持续自学的种子。</p>
+  </div>
+</section>
+
+<!-- 页44 -->
+<section class="slide m3" data-title="第6课时 · 页44 · 全景回顾" data-group="模块三">
+  <header class="slide-head">
+    <span class="tag">第 6 课时 · 回顾</span>
+    <h2>页 44：课程全景回顾——三张知识地图串成一张</h2>
+    <span class="idx">44 / 53</span>
+  </header>
+  <div class="slide-body dense">
+    <ul>
+      <li><strong>模块一 · 网络</strong>：IP → DNS → HTTP → 网页送达</li>
+      <li><strong>模块二 · 网站</strong>：前端 HTML/CSS/JS ＋ 后端 语言/数据库/API → 部署</li>
+      <li><strong>模块三 · 托管</strong>：Git 本地存档 → GitHub 云端 → Pages 发布</li>
+    </ul>
+    <p class="lead">终极串联图（拍照留存）</p>
+    <div class="flow">
+      <span class="step">你写的网页代码</span><span class="arr">→</span>
+      <span class="step">Git 存档</span><span class="arr">→</span>
+      <span class="step">GitHub 托管</span><span class="arr">→</span>
+      <span class="step">Pages 发布</span><span class="arr">→</span>
+      <span class="step">全世界上网访问</span>
+    </div>
+    <p>学员自测：<strong>用一句话向同桌解释"你学到的互联网是什么"</strong></p>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>把三张图拼成一张总图，让学员拍照留存，作为本课程的"毕业照"。</p>
+  </div>
+</section>
+
+<!-- 页45 -->
+<section class="slide m3" data-title="第6课时 · 页45 · 学习路线" data-group="模块三">
+  <header class="slide-head">
+    <span class="tag">第 6 课时 · 结课</span>
+    <h2>页 45：后续学习路线 + 结课</h2>
+    <span class="idx">45 / 53</span>
+  </header>
+  <div class="slide-body dense">
+    <p class="lead">想继续深入，怎么走？</p>
+    <ul>
+      <li><strong>前端进阶</strong>：学完 HTML/CSS 后学 JavaScript 语法 → 框架（Vue / React）</li>
+      <li><strong>后端进阶</strong>：Python → 学 Flask / Django → 数据库 SQL</li>
+      <li><strong>求职方向</strong>：先做个人项目（本课程作品就是起点）→ 完善 GitHub 主页</li>
+      <li><strong>自学资源</strong>：MDN 文档、freeCodeCamp、菜鸟教程、B 站系列课</li>
+    </ul>
+    <div class="tip blue">🎓 结课寄语：你从"会用网络"升级为"理解网络"——<b>互联网是为敢于动手的人准备的</b></div>
+    <p class="lead">课后作业（可选）</p>
+    <ul>
+      <li>课后更新自己网站 3 次，每次写清 commit 信息</li>
+      <li>浏览 5 个开源项目，收藏 1 个感兴趣的</li>
+    </ul>
+  </div>
+  <div class="notes" hidden>
+    <h4>💬 讲稿提示</h4>
+    <p>最后留 5 分钟自由问答；收集学员反馈（哪页最难 / 最有用），为下一期迭代课程。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 附录A -->
+<section class="slide m0" data-title="附录 A · 老师备课清单" data-group="附录">
+  <header class="slide-head">
+    <span class="tag">附录 A</span>
+    <h2>老师备课清单（每课时前核对）</h2>
+    <span class="idx">A1</span>
+  </header>
+  <div class="slide-body dense">
+    <ul style="list-style:none; padding-left:.2em;">
+      <li>☐ 第 1 课时：能联网电脑 / 投影、浏览器可打开任意网站；准备"邮政比喻"示意图</li>
+      <li>☐ 第 2 课时：确认学员都会打开 F12 开发者工具；准备 <code>ping</code> 演示的命令</li>
+      <li>☐ 第 3 课时：准备 <code>index.html</code> 模板代码（HTML+CSS+JS 各几行）；测试记事本流程</li>
+      <li>☐ 第 4 课时：准备"请求旅程"流程图；可选用情景剧道具（写有"浏览器/服务器/数据库"的牌子）</li>
+      <li>☐ 第 5 课时：确认 Git 已安装（<code>git --version</code>）；演示账号注册流程；准备备选平台说明（Gitee）</li>
+      <li>☐ 第 6 课时：确认 GitHub Pages 发布步骤可用；准备一个真实开源项目页面做展示；网络备用方案（手机热点 / 镜像）</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 附录B -->
+<section class="slide m0" data-title="附录 B · 学员自检清单" data-group="附录">
+  <header class="slide-head">
+    <span class="tag">附录 B</span>
+    <h2>学员结课自检清单</h2>
+    <span class="idx">B1</span>
+  </header>
+  <div class="slide-body dense">
+    <ul style="list-style:none; padding-left:.2em;">
+      <li>☐ 能说出"IP 地址、域名、DNS"各自干什么</li>
+      <li>☐ 能解释 GET 和 POST 的区别（用点餐比喻）</li>
+      <li>☐ 能用 F12 开发者工具查看一个网页的请求状态码</li>
+      <li>☐ 能说清 HTML / CSS / JavaScript 的分工</li>
+      <li>☐ 能讲一遍"前端 → 后端 → 数据库"的数据流转</li>
+      <li>☐ 能用自己的话解释 Git 的 add / commit / push</li>
+      <li>☐ 已在 GitHub 创建仓库并上传代码</li>
+      <li>☐ 已用 GitHub Pages 发布自己的网站并访问成功</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 结课 -->
+<section class="slide cover m0" data-title="结课 · 感谢" data-group="结课">
+  <div class="logo">从 零 认 识 互 联 网 · 全 课 程 完</div>
+  <h1>谢谢大家 🎉</h1>
+  <div class="sub">你已经能：说清网络原理 · 看懂网页前后端 · 用 GitHub 发布网站</div>
+  <div class="meta">
+    <b>你的第一个网站：</b>https://你的用户名.github.io/仓库名/<br>
+    <b>配套文件：</b>本课件（HTML）＋ 课案大纲（Markdown）＋ 附录自检清单<br>
+    继续动手，互联网属于敢于尝试的人 💪
+  </div>
+  <div class="hint">按 ← / → 翻页　·　G 目录　·　F 全屏　·　Ctrl/Cmd + P 打印全部讲义</div>
+</section>
+
+<!-- ============ 底部控制栏 ============ -->
+<div id="bar">
+  <button id="btnPrev" title="上一页（←）">← 上一页</button>
+  <span id="counter">1 / 50</span>
+  <button id="btnNext" title="下一页（→）">下一页 →</button>
+  <span class="sep"></span>
+  <button id="btnIndex" title="目录（G）">目录</button>
+  <button id="btnNotes" title="讲稿提示（N）">讲稿</button>
+  <button id="btnFull" title="全屏（F）">全屏</button>
+</div>
+
+<!-- 遮罩 -->
+<div id="scrim"></div>
+
+<!-- 讲稿抽屉（右） -->
+<aside id="notesPanel">
+  <div class="np-head"><b>📝 讲稿提示（当前页）</b><button class="np-close">关闭 Esc</button></div>
+  <div class="np-body" id="npBody"></div>
+</aside>
+
+<!-- 目录抽屉（左） -->
+<aside id="indexPanel">
+  <div class="ip-head"><b>📑 课件目录</b><button class="ip-close">关闭 Esc</button></div>
+  <div class="ip-list" id="ipList"></div>
+</aside>
+
+<script>
+(function () {
+  'use strict';
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var cur = 0;
+  var counter = document.getElementById('counter');
+  var progress = document.getElementById('progress');
+  var npBody = document.getElementById('npBody');
+  var notesPanel = document.getElementById('notesPanel');
+  var indexPanel = document.getElementById('indexPanel');
+  var scrim = document.getElementById('scrim');
+
+  function currentSlide() { return slides[cur]; }
+
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (s, k) {
+      s.classList.toggle('active', k === cur);
+    });
+    counter.textContent = (cur + 1) + ' / ' + slides.length;
+    progress.style.width = ((cur + 1) / slides.length * 100) + '%';
+    // 讲稿
+    var n = currentSlide().querySelector('.notes');
+    npBody.innerHTML = n ? n.innerHTML : '<p style="color:#64748b;">本页没有讲稿提示。</p>';
+    // 目录高亮
+    var items = document.querySelectorAll('.index-item');
+    for (var j = 0; j < items.length; j++) {
+      items[j].classList.toggle('cur', parseInt(items[j].getAttribute('data-i'), 10) === cur);
+    }
+    try { history.replaceState(null, '', '#/' + cur); } catch (e) {}
+  }
+
+  function next() { show(cur + 1); }
+  function prev() { show(cur - 1); }
+
+  function toggleNotes() {
+    notesPanel.classList.toggle('open');
+    scrim.classList.toggle('on', notesPanel.classList.contains('open') || indexPanel.classList.contains('open'));
+    if (notesPanel.classList.contains('open')) indexPanel.classList.remove('open');
+  }
+  function toggleIndex() {
+    indexPanel.classList.toggle('open');
+    scrim.classList.toggle('on', notesPanel.classList.contains('open') || indexPanel.classList.contains('open'));
+    if (indexPanel.classList.contains('open')) notesPanel.classList.remove('open');
+  }
+  function closePanels() {
+    notesPanel.classList.remove('open');
+    indexPanel.classList.remove('open');
+    scrim.classList.remove('on');
+  }
+  function toggleFull() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+  }
+
+  // 键盘
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') { e.preventDefault(); show(0); }
+    else if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); }
+    else if (e.key === 'n' || e.key === 'N') toggleNotes();
+    else if (e.key === 'g' || e.key === 'G') toggleIndex();
+    else if (e.key === 'f' || e.key === 'F') toggleFull();
+    else if (e.key === 'Escape') closePanels();
+  });
+
+  // 按钮
+  document.getElementById('btnPrev').addEventListener('click', prev);
+  document.getElementById('btnNext').addEventListener('click', next);
+  document.getElementById('btnNotes').addEventListener('click', toggleNotes);
+  document.getElementById('btnIndex').addEventListener('click', toggleIndex);
+  document.getElementById('btnFull').addEventListener('click', toggleFull);
+  document.querySelector('.np-close').addEventListener('click', closePanels);
+  document.querySelector('.ip-close').addEventListener('click', closePanels);
+  scrim.addEventListener('click', closePanels);
+
+  // 触摸滑动
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.changedTouches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 60) { dx < 0 ? next() : prev(); }
+    tx = null;
+  }, { passive: true });
+
+  // 构建目录
+  var groups = [];
+  var list = document.getElementById('ipList');
+  slides.forEach(function (s, i) {
+    var g = s.getAttribute('data-group') || '其他';
+    if (groups.indexOf(g) === -1) groups.push(g);
+  });
+  groups.forEach(function (g) {
+    var h = document.createElement('div');
+    h.className = 'index-group';
+    h.textContent = '▍' + g;
+    list.appendChild(h);
+    slides.forEach(function (s, i) {
+      if ((s.getAttribute('data-group') || '其他') !== g) return;
+      var d = document.createElement('div');
+      d.className = 'index-item';
+      d.setAttribute('data-i', i);
+      var title = s.getAttribute('data-title') || s.querySelector('h2').textContent;
+      d.textContent = title;
+      d.addEventListener('click', function () { show(i); closePanels(); });
+      list.appendChild(d);
+    });
+  });
+
+  // 初始定位（支持 #/n 深链）
+  var start = 0;
+  var m = location.hash.match(/^#\/(\d+)$/);
+  if (m) start = Math.min(slides.length - 1, parseInt(m[1], 10) || 0);
+  show(start);
+})();
+</script>
+</body>
+</html>
